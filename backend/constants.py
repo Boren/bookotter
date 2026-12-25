@@ -27,6 +27,15 @@ EREADER_PROBE_TIMEOUT: Final[int] = 3  # seconds — cheap TCP reachability prob
 EREADER_TRANSFER_TIMEOUT: Final[int] = 300  # seconds — 5 min for large EPUBs
 EREADER_DELIVERY_TIMEOUT_DAYS: Final[int] = 14  # days before marking SKIPPED
 
+# ─── Reading history ──────────────────────────────────────────────────────────────
+READING_POLL_INTERVAL_SECONDS: Final[int] = 60  # e-readers are awake for minutes at a time
+READING_AUDIOBOOK_INTERVAL_SECONDS: Final[int] = 600
+READING_SESSION_GAP_SECONDS: Final[int] = 600  # a longer pause starts a new session
+READING_DAY_START_HOUR: Final[int] = 4  # reading before 04:00 belongs to the evening before
+READING_EVENING_START_HOUR: Final[int] = 17
+READING_EVENING_MIN_SECONDS: Final[int] = 600  # 10 minutes make a reading evening
+READING_CURRENT_DAYS: Final[int] = 60  # a book untouched for longer isn't current
+
 # ─── Download / Stall ──────────────────────────────────────────────────────────
 DOWNLOAD_STALL_THRESHOLD_MIN: Final[int] = 30  # minutes without progress
 DOWNLOAD_TOTAL_TIMEOUT_HOURS: Final[int] = 24  # hard ceiling for any download

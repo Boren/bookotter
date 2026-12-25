@@ -205,7 +205,7 @@ def get_default_config() -> dict:
                 "read": False,
             },
             "cleanup_enabled": True,  # Mirror mode: delete device books not on synced shelves or pinned
-            "cleanup_sdr_folders": True,  # Also remove .sdr reading data
+            "cleanup_sdr_folders": False,  # Also remove .sdr reading data (position, highlights)
             "cleanup_protected_paths": [],  # Paths to never delete from
         },
         "library": {
@@ -242,6 +242,12 @@ def get_default_config() -> dict:
         "ereader_sync": {
             "enabled": False,
             "interval_hours": 1,  # 1 | 6 | 24
+        },
+        "reading": {
+            "enabled": False,  # Import reading history from KOReader and Audiobookshelf
+            "statistics_path": "/mnt/us/koreader/settings/statistics.sqlite3",
+            "evenings_per_week": 4,
+            "audiobookshelf": {"base_url": "", "api_key": ""},
         },
     }
 

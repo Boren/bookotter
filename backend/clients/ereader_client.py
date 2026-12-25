@@ -526,6 +526,33 @@ class EreaderClient:
         except OSError:
             return None
 
+    def copy_file_if_changed(
+        self, remote_path: str, local_path: str, seen: tuple[int, int] | None = None
+    ) -> tuple[int, int]:
+        """Copy a remote file unless its (mtime, size) equals `seen`. Returns its (mtime, size).
+
+        Raises OSError when the file changes during the copy, as a database
+        copied halfway through a write can't be trusted.
+        """
+        ssh = self._create_ssh_client()
+        try:
+            with ssh.open_sftp() as sftp:
+                sftp.get_channel().settimeout(EREADER_TRANSFER_TIMEOUT)
+
+                def version() -> tuple[int, int]:
+                    attrs = sftp.stat(remote_path)
+                    return int(attrs.st_mtime or 0), int(attrs.st_size or 0)
+
+                before = version()
+                if before == seen:
+                    return before
+                sftp.get(remote_path, local_path)
+                if version() != before:
+                    raise OSError(f"{remote_path} changed while it was copied")
+                return before
+        finally:
+            ssh.close()
+
     def cleanup_ereader_tmp_files(self, max_age_hours: int = TMP_FILE_MAX_AGE_HOURS) -> int:
         """
         Remove orphan ``.tmp`` files older than ``max_age_hours`` from the E-reader

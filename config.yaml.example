@@ -78,13 +78,22 @@ transfer:
   folder_organization: "flat"  # Options: flat, author, series, author_series
   # Cleanup options - remove books from E-reader that aren't in sync list
   cleanup_enabled: false
-  cleanup_sdr_folders: true  # Also remove .sdr reading data folders
+  cleanup_sdr_folders: false  # Also remove .sdr folders (reading position, highlights)
   cleanup_protected_paths: []  # Paths to never delete (e.g., ["/mnt/us/documents/"])
 
 # Automatic E-reader Sync — run a full shelf sync on a schedule
 ereader_sync:
   enabled: false     # Set to true to sync the first configured E-reader automatically
   interval_hours: 1  # 1, 6, or 24 (offline E-readers are skipped until the next run)
+
+# Reading history — time read (KOReader statistics) and listened (Audiobookshelf)
+reading:
+  enabled: false         # Check the first configured E-reader every minute while it is awake
+  statistics_path: "/mnt/us/koreader/settings/statistics.sqlite3"
+  evenings_per_week: 4   # Goal shown in /api/reading/summary (10+ minutes between 17:00 and 04:00)
+  audiobookshelf:        # Optional; leave empty to skip listening
+    base_url: ""
+    api_key: ""          # Audiobookshelf: Settings > API Keys
 
 # RSS Sync — automatically grab new releases matching wanted books
 rss:
