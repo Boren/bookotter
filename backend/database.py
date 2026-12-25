@@ -76,7 +76,7 @@ def _refuse_legacy_kindle_schema(db_engine) -> None:
 
 def init_db():
     """Create all database tables."""
-    from backend.models import blocklist, book  # noqa: F401 - Import models to register them
+    from backend.models import blocklist, book, reading  # noqa: F401 - Import models to register them
 
     _refuse_legacy_kindle_schema(engine)
     Base.metadata.create_all(bind=engine)

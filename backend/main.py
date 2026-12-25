@@ -24,6 +24,7 @@ from backend.api.routes import (
     ereaders,
     library,
     logs,
+    reading,
     root_folders,
     rss,
     scanner,
@@ -34,7 +35,9 @@ from backend.api.routes import (
 )
 from backend.api.routes.sync import _run_hardcover_sync_background, apply_ereader_sync_schedule
 from backend.config import DATA_DIR, load_config
+from backend.constants import READING_POLL_INTERVAL_SECONDS
 from backend.database import init_db
+from backend.services.reading_service import reading_sync
 from backend.services.scheduler_service import scheduler
 from backend.services.websocket_manager import manager as ws_manager
 
@@ -133,6 +136,7 @@ def setup_logging():
     root_logger.addHandler(console_handler)
 
     # Reduce noise from third-party libraries
+    logging.getLogger("paramiko").setLevel(logging.WARNING)
     logging.getLogger("httpx").setLevel(logging.WARNING)
     logging.getLogger("httpcore").setLevel(logging.WARNING)
     logging.getLogger("uvicorn.access").setLevel(logging.WARNING)
@@ -291,6 +295,20 @@ async def lifespan(app: FastAPI):
     except Exception as e:
         logger.error(f"Failed to register automatic E-reader sync: {e}")
 
+    try:
+        from apscheduler.triggers.interval import IntervalTrigger
+
+        # Always registered; each run does nothing unless reading.enabled is set.
+        scheduler.scheduler.add_job(
+            reading_sync.run,
+            trigger=IntervalTrigger(seconds=READING_POLL_INTERVAL_SECONDS),
+            id="reading_sync",
+            name="Reading history",
+            replace_existing=True,
+        )
+    except Exception as e:
+        logger.error(f"Failed to register reading history: {e}")
+
     yield
 
     if pipeline:
@@ -332,6 +350,7 @@ app.include_router(wanted.router, prefix="/api/wanted", tags=["wanted"])
 app.include_router(blocklist.router, prefix="/api/blocklist", tags=["blocklist"])
 app.include_router(rss.router, prefix="/api/rss", tags=["rss"])
 app.include_router(logs.router, prefix="/api/logs", tags=["logs"])
+app.include_router(reading.router, prefix="/api/reading", tags=["reading"])
 app.include_router(scanner.router)
 
 
