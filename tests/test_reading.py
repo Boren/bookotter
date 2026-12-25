@@ -234,6 +234,19 @@ class TestSync:
         assert db_session.query(ReadingSession).one().source == "audiobook"
 
 
+class TestAudiobookshelfClient:
+    @pytest.mark.parametrize(("all_pages", "expected"), [(False, ["a"]), (True, ["a", "b"])])
+    def test_reads_the_latest_page_or_all_of_them(self, all_pages, expected):
+        def get(session, url, params, timeout):
+            assert url == "http://abs/api/me/listening-sessions"
+            assert session.headers["Authorization"] == "Bearer key"
+            return MagicMock(json=lambda: {"numPages": 2, "sessions": [{"id": "ab"[params["page"]]}]})
+
+        with patch("requests.Session.get", autospec=True, side_effect=get):
+            sessions = AudiobookshelfClient("http://abs/", "key").get_listening_sessions(all_pages=all_pages)
+        assert [s["id"] for s in sessions] == expected
+
+
 class TestCopyFile:
     def client_with(self, versions):
         client = EreaderClient("kindle")

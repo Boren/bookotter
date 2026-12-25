@@ -537,7 +537,9 @@ class EreaderClient:
         ssh = self._create_ssh_client()
         try:
             with ssh.open_sftp() as sftp:
-                sftp.get_channel().settimeout(EREADER_TRANSFER_TIMEOUT)
+                channel = sftp.get_channel()
+                if channel is not None:
+                    channel.settimeout(EREADER_TRANSFER_TIMEOUT)
 
                 def version() -> tuple[int, int]:
                     attrs = sftp.stat(remote_path)

@@ -1,6 +1,6 @@
 """Audiobookshelf client: reads the API key owner's listening sessions, nothing else."""
 
-import httpx
+import requests
 
 PAGE_SIZE = 100
 MAX_PAGES = 50
@@ -15,11 +15,13 @@ class AudiobookshelfClient:
     def get_listening_sessions(self, all_pages: bool = False) -> list[dict]:
         """Return listening sessions, newest first: the latest page, or the whole history."""
         sessions: list[dict] = []
-        with httpx.Client(timeout=self.timeout, headers={"Authorization": f"Bearer {self.api_key}"}) as client:
+        with requests.Session() as client:
+            client.headers["Authorization"] = f"Bearer {self.api_key}"
             for page in range(MAX_PAGES if all_pages else 1):
                 response = client.get(
                     f"{self.base_url}/api/me/listening-sessions",
                     params={"itemsPerPage": PAGE_SIZE, "page": page},
+                    timeout=self.timeout,
                 )
                 response.raise_for_status()
                 data = response.json()

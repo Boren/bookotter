@@ -370,6 +370,6 @@ def _next_books(db: Session, current: list[Book], limit: int = 5) -> list[dict]:
             b for b in wanted if b.series_name == book.series_name and (b.series_position or 0) > book.series_position
         ]
         if later:
-            picks.append(min(later, key=lambda b: b.series_position))
+            picks.append(min(later, key=lambda b: b.series_position or 0))
     picks += [b for b in wanted if b not in picks]
     return [_book_info(b) for b in dict.fromkeys(picks)][:limit]
